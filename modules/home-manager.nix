@@ -33,7 +33,7 @@ let
     family =
       nullable types.str "JetBrainsMono Nerd Font"
         "Font family for the ${name}. It must be installed locally; null uses the platform default.";
-    size = nullable (types.ints.between 8 48) 13 "Font size for the ${name}, in logical pixels.";
+    size = nullable (types.numbers.between 8 48) 13 "Font size for the ${name}, in logical pixels.";
     fallback =
       nullable (types.addCheck (types.listOf types.str) (l: builtins.length l <= 8))
         [ "Symbols Nerd Font Mono" ]

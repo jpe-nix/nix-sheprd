@@ -5,6 +5,7 @@ let
     sheprd.settings = {
       layout = "compact";
       terminal.size = 14;
+      ui.size = 13.5;
       sidebar.gap = 4.0;
       notifications.finished = false;
       status_bar.usage = "compact";
@@ -20,10 +21,11 @@ pkgs.runCommand "sheprd-settings-check" { } ''
   cat "$static"
   grep -Fx 'layout = "compact"' "$static"
   grep -Fx 'size = 14' "$static"
+  grep -Fx 'size = 13.5' "$static"
   grep -Fx 'finished = false' "$static"
   grep -Fx 'usage = "compact"' "$static"
   # Unset typed options and the tables they would leave behind are dropped.
-  ! grep -E '^\[(ui|tabs|sound|updates|keybindings)\]' "$static"
+  ! grep -E '^\[(tabs|sound|updates|keybindings)\]' "$static"
   ! grep -F 'null' "$static"
   touch "$out"
 ''

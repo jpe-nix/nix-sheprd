@@ -23,6 +23,7 @@ inputs.nix-sheprd.url = "github:jpe-nix/nix-sheprd?ref=v0";
 On macOS, import the nix-darwin module. It declares the official
 `sheprd-labs/tap/sheprd` Homebrew cask, which installs `Sheprd.app` and the
 `sheprd` command. With nix-homebrew, the tap comes from a locked flake input.
+Declare settings with the Home Manager module on the same host.
 
 ```nix
 { inputs, ... }:
@@ -32,7 +33,19 @@ On macOS, import the nix-darwin module. It declares the official
 }
 ```
 
-On Linux, enable it in Home Manager, which installs Sheprd's own package:
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.nix-sheprd.homeManagerModules.default ];
+  programs.sheprd = {
+    enable = true;
+    settings.layout = "compact-rounded";
+  };
+}
+```
+
+On Linux, import the Home Manager module. Enabling it installs Sheprd's own
+package and applies any settings you declare.
 
 ```nix
 { inputs, ... }:
@@ -42,27 +55,30 @@ On Linux, enable it in Home Manager, which installs Sheprd's own package:
 }
 ```
 
+Importing a module changes nothing until `programs.sheprd.enable` is true.
+
 ## Usage
 
-Declare settings in Home Manager on any platform. `programs.sheprd.settings`
-works without `programs.sheprd.enable`, because on macOS the app is installed
-at the nix-darwin level.
+Declare settings in Home Manager on any platform.
 
 ```nix
 { inputs, ... }:
 {
   imports = [ inputs.nix-sheprd.homeManagerModules.default ];
-  programs.sheprd.settings = {
-    theme = "light:Catppuccin Latte,dark:Catppuccin Mocha";
-    layout = "compact-rounded";
-    terminal = {
-      family = "JetBrainsMono Nerd Font";
-      size = 14;
+  programs.sheprd = {
+    enable = true;
+    settings = {
+      theme = "light:Catppuccin Latte,dark:Catppuccin Mocha";
+      layout = "compact-rounded";
+      terminal = {
+        family = "JetBrainsMono Nerd Font";
+        size = 14;
+      };
+      ui.size = 13;
+      notifications.finished = false;
+      sound.volume = 60;
+      status_bar.usage = "compact";
     };
-    ui.size = 13;
-    notifications.finished = false;
-    sound.volume = 60;
-    status_bar.usage = "compact";
   };
 }
 ```
@@ -75,7 +91,7 @@ at the nix-darwin level.
   is a Nix store symlink.
 - Changes you make in Sheprd's Settings are kept. Declared values win on the
   next activation. Removing a declaration does not remove it from the file.
-- Empty settings leave the file unmanaged.
+- Only declared settings are written. Empty settings leave the file unmanaged.
 - Common keys are typed: theme, layout, fonts (`terminal`, `ui`, `sidebar`,
   `tabs`), notifications, sound, updates, and key bindings. Any other Sheprd
   key is accepted as is.
@@ -85,6 +101,18 @@ at the nix-darwin level.
   Manager manages that file, keep it writable, or Sheprd reports it as
   unavailable.
 - Values are stored in the Nix store and must not contain secrets.
+
+## Options
+
+| Option                                    | Default                          | Effect                                                        |
+| ----------------------------------------- | -------------------------------- | ------------------------------------------------------------- |
+| `programs.sheprd.enable` (Home Manager)   | `false`                          | Installs the package, if any, and applies `settings`.         |
+| `programs.sheprd.package` (Home Manager)  | Sheprd on Linux, `null` on macOS | Package to install. `null` installs none.                     |
+| `programs.sheprd.settings` (Home Manager) | `{ }`                            | Settings merged into the override file when `enable` is true. |
+| `programs.sheprd.enable` (nix-darwin)     | `false`                          | Installs the `sheprd-labs/tap/sheprd` Homebrew cask.          |
+
+For all Sheprd settings, see the [upstream configuration
+reference](https://github.com/sheprd-labs/sheprd/blob/main/website/docs/configuration.md).
 
 ## Contributing
 

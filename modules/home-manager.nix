@@ -51,12 +51,16 @@ let
 in
 {
   options.programs.sheprd = {
-    enable = lib.mkEnableOption "Sheprd. On Linux this installs its package; on macOS use the nix-darwin module";
+    enable = lib.mkEnableOption "Sheprd";
     package = lib.mkOption {
-      type = types.package;
-      default = inputs.sheprd.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      defaultText = lib.literalExpression "sheprd.packages.\${system}.default";
-      description = "The Sheprd package installed on Linux.";
+      type = types.nullOr types.package;
+      default =
+        if pkgs.stdenv.hostPlatform.isLinux then
+          inputs.sheprd.packages.${pkgs.stdenv.hostPlatform.system}.default
+        else
+          null;
+      defaultText = lib.literalExpression "sheprd.packages.\${system}.default on Linux, null on macOS";
+      description = "The Sheprd package to install, or null to install none. On macOS the nix-darwin module installs the Homebrew cask.";
     };
     settings = mkOption {
       type = types.submodule {
@@ -161,25 +165,17 @@ in
         The file stays a writable regular file: changes made in Sheprd's
         Settings are kept, and declared values win on the next activation.
         Removing a declaration does not remove it from the file. Empty settings
-        leave the file unmanaged. This works on every platform without
-        `enable`, because on macOS the app is installed at the nix-darwin level.
+        leave the file unmanaged. Applied only when
+        {option}`programs.sheprd.enable` is true.
         Values are stored in the Nix store and must not contain secrets.
       '';
     };
   };
 
-  config = lib.mkMerge [
-    (lib.mkIf cfg.enable {
-      assertions = [
-        {
-          assertion = !pkgs.stdenv.hostPlatform.isDarwin;
-          message = "On macOS, import nix-sheprd.darwinModules.default and enable programs.sheprd at the nix-darwin system level, outside home-manager.users.";
-        }
-      ];
-      home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ cfg.package ];
-    })
-    (lib.mkIf (rendered != { }) {
-      home.activation.sheprdSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+  config = lib.mkIf cfg.enable {
+    home.packages = lib.optional (cfg.package != null) cfg.package;
+    home.activation = lib.mkIf (rendered != { }) {
+      sheprdSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
         generators.mkImpureConfigMerger {
           inherit pkgs;
           format = "toml";
@@ -190,6 +186,6 @@ in
           mode = "600";
         }
       );
-    })
-  ];
+    };
+  };
 }

@@ -3,7 +3,7 @@
 Nix packages and modules for [Sheprd](https://sheprd.org), an independent,
 open-source desktop client for Herdr terminal servers.
 
-[![Nix validation](https://github.com/jpe-nix/nix-sheprd/actions/workflows/ci.yml/badge.svg)](https://github.com/jpe-nix/nix-sheprd/actions/workflows/ci.yml)
+[![Nix validation](https://github.com/jpe-nix/nix-sheprd/actions/workflows/ci-gate.yml/badge.svg)](https://github.com/jpe-nix/nix-sheprd/actions/workflows/ci-gate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 This flake is not made or endorsed by the Sheprd or Herdr projects. It only

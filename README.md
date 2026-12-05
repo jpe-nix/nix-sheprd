@@ -3,8 +3,11 @@
 Nix packages and modules for [Sheprd](https://sheprd.org), an independent,
 open-source desktop client for Herdr terminal servers.
 
-[![Nix validation](https://github.com/jpe-nix/nix-sheprd/actions/workflows/ci.yml/badge.svg)](https://github.com/jpe-nix/nix-sheprd/actions/workflows/ci.yml)
+[![Nix validation][validation-badge]][validation-runs]
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[validation-badge]: https://github.com/jpe-nix/nix-sheprd/actions/workflows/ci-gate.yml/badge.svg
+[validation-runs]: https://github.com/jpe-nix/nix-sheprd/actions/workflows/ci-gate.yml
 
 This flake is not made or endorsed by the Sheprd or Herdr projects. It only
 installs and configures Sheprd. It does not install Herdr.

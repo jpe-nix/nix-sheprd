@@ -9,7 +9,7 @@ inputs.home-manager.lib.homeManagerConfiguration {
       home = {
         username = "test";
         homeDirectory = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/test" else "/home/test";
-        stateVersion = "26.05";
+        stateVersion = pkgs.lib.trivial.release;
       };
       inherit programs;
     }

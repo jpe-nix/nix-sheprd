@@ -2,12 +2,10 @@
   description = "Declarative Nix packages and modules for Sheprd, a desktop client for Herdr terminal servers";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
+    nixpkgs.follows = "pins/nixpkgs-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    home-manager.follows = "pins/home-manager-unstable";
     # Pinned for lib.hm.generators.mkImpureConfigMerger, which older Home
     # Manager releases lack.
     home-manager-src = {
